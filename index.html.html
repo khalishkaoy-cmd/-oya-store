@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oya Store — Katalog Game, Joki & Rekber</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: rgba(15, 23, 42, 0.74);
+      --surface-2: rgba(2, 6, 23, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --glow: rgba(56, 189, 248, 0.22);
+      --green: #22c55e;
+      --danger: #f43f5e;
+    }
+
+    body[data-theme="mint"] {
+      --accent: #2dd4bf;
+      --accent-2: #4ade80;
+      --glow: rgba(45, 212, 191, 0.22);
+    }
+
+    body[data-theme="arcade"] {
+      --accent: #fb7185;
+      --accent-2: #f59e0b;
+      --glow: rgba(251, 113, 133, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      padding: 0 16px 80px;
+      overflow-x: hidden;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(720px circle at 12% 8%, var(--glow), transparent 60%),
+        radial-gradient(620px circle at 88% 12%, rgba(129, 140, 248, 0.16), transparent 58%),
+        radial-gradient(540px circle at 50% 94%, rgba(34, 197, 94, 0.11), transparent 60%);
+      animation: drift 11s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-16px) scale(1.03); }
+    }
+
+    /* Sticky Header + Progress */
+    .nav-wrap {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      max-width: 980px;
+      margin: 14px auto 22px;
+    }
+
+    header.sticky-header {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 18px;
+      background: rgba(8, 13, 25, 0.82);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    header.sticky-header.scrolled {
+      background: rgba(5, 9, 19, 0.94);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      transform-origin: left center;
+      transform: scaleX(var(--scroll, 0));
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--green));
+      pointer-events: none;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .nav-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #04101a;
+      font-size: 16px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .theme-pills {
+      display: inline-flex;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .theme-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .theme-dot.aktif { border-color: #fff; transform: scale(1.1); }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 32px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.48);
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(27px, 4.2vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.9px;
+      line-height: 1.1;
+      background: linear-gradient(95deg, #ffffff, #e2e8f0 55%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      margin: 11px 0 0;
+      max-width: 620px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.34);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat strong { display: block; font-size: 19px; font-weight: 800; }
+    .stat span { font-size: 12px; color: var(--muted); }
+
+    /* Section Head */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 28px 2px 14px;
+    }
+
+    .sec-head h2 { margin: 0; font-size: 19px; font-weight: 800; }
+    .sec-head small { color: var(--muted); font-size: 12px; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .tab-btn {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.aktif {
+      color: #04101a;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+    }
+
+    .search-box { min-width: 220px; flex: 0 1 280px; }
+
+    /* Grid Paket + Tilt Card */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 14px;
+      perspective: 1000px;
+    }
+
+    .kartu {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+      will-change: transform;
+    }
+
+    .kartu::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(280px circle at var(--x, 50%) var(--y, 50%), var(--glow), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .kartu:hover::before { opacity: 1; }
+    .kartu:hover { border-color: rgba(255, 255, 255, 0.26); }
+
+    .kartu.aktif {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 18px 42px var(--glow);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 10px;
+    }
+
+    .judul-paket { font-size: 18px; font-weight: 800; }
+    .sub-paket { margin-top: 5px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .fitur-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .harga {
+      margin-top: 14px;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .btn-pilih {
+      position: relative;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+      transition: transform 0.16s ease-out, background 0.15s ease, color 0.15s ease;
+    }
+
+    .kartu.aktif .btn-pilih {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #04101a;
+      border-color: transparent;
+    }
+
+    /* Boxes */
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--accent); color: #fff; }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    textarea {
+      min-height: 148px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .aksi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button.btn {
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+      transition: transform 0.16s ease-out, box-shadow 0.2s ease, background 0.15s ease;
+      will-change: transform;
+    }
+
+    .btn-wa {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-width: 210px;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      color: #052e16;
+    }
+
+    .btn-wa::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: shimmer 3.2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { left: -100%; }
+      60%, 100% { left: 160%; }
+    }
+
+    .btn-salin {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    #info {
+      margin: 12px 0 0;
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4ade80;
+    }
+
+    /* Payment Grid */
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .pay-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pay-title { font-size: 14px; font-weight: 800; }
+    .pay-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .btn-mini {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* FAQ */
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    details:last-child { margin-bottom: 0; }
+    summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+    details p { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    /* Modal QRIS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.show { display: grid; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .qris-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 12px 0 14px;
+    }
+
+    .qris-box img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #4ade80;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 28px;
+      line-height: 1.6;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aurora, .dot, .btn-wa::after { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .kartu, button.btn, .btn-pilih { transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body data-theme="sky">
+  <div class="aurora"></div>
+
+  <div class="nav-wrap">
+    <header class="sticky-header" id="stickyHeader">
+      <a class="nav-brand" href="#top">
+        <span class="nav-logo" id="navLogo">O</span>
+        <span id="navBrand">Oya Store</span>
+      </a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#katalog">Katalog</a>
+          <a href="#order">Order</a>
+          <a href="#bayar">Bayar</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="theme-pills" title="Ganti nuansa">
+          <button class="theme-dot aktif" data-theme="sky" style="background:#38bdf8" type="button" onclick="setTheme('sky')"></button>
+          <button class="theme-dot" data-theme="mint" style="background:#2dd4bf" type="button" onclick="setTheme('mint')"></button>
+          <button class="theme-dot" data-theme="arcade" style="background:#fb7185" type="button" onclick="setTheme('arcade')"></button>
+        </div>
+      </div>
+      <div class="scroll-progress" id="scrollProgress"></div>
+    </header>
+  </div>
+
+  <div class="wrap" id="top">
+    <section class="hero reveal">
+      <div class="hero-top">
+        <div>
+          <div class="kicker">⚡ Fast Queue • Anti Ribet</div>
+          <h1 id="heroTitle">Joki, Akun &amp; Rekber yang Gak Bikin Drama</h1>
+          <p id="heroSub">Pilih paket, klik game cepat, isi ID, lalu kirim format otomatis ke WhatsApp. Draft tersimpan lokal di browser.</p>
+        </div>
+        <div class="status"><span class="dot"></span> <span id="statusText">Admin Online</span></div>
+      </div>
+      <div class="stats" id="statsGrid"></div>
+    </section>
+
+    <div class="sec-head reveal" id="katalog">
+      <h2>1. Pilih Paket</h2>
+      <small>Geser/arahkan kursor buat tilt &amp; glow</small>
+    </div>
+
+    <div class="toolbar reveal">
+      <div class="tabs" id="tabKategori"></div>
+      <div class="search-box">
+        <input id="cariPaket" type="search" placeholder="Cari paket / fitur..." oninput="renderPaket()" />
+      </div>
+    </div>
+    <div class="grid reveal" id="daftarPaket"></div>
+
+    <div class="sec-head reveal" id="order">
+      <h2>2. Detail Order</h2>
+      <small>Pilih game cepat biar makin ngebut</small>
+    </div>
+    <div class="box reveal">
+      <div class="chips" id="gameChips"></div>
+
+      <div class="inputs">
+        <div>
+          <label for="idUser">ID / Nickname</label>
+          <input id="idUser" type="text" placeholder="Contoh: kaoy123" oninput="onInputUbah()" />
+        </div>
+        <div>
+          <label for="layanan">Game / Layanan</label>
+          <input id="layanan" type="text" placeholder="Contoh: Free Fire" oninput="onInputUbah()" />
+        </div>
+        <div>
+          <label for="server">Server / Region (Opsional)</label>
+          <input id="server" type="text" placeholder="Contoh: ID / Asia" oninput="onInputUbah()" />
+        </div>
+        <div>
+          <label for="metodePilih">Metode Pembayaran</label>
+          <select id="metodePilih" onchange="onInputUbah()"></select>
+        </div>
+      </div>
+
+      <div>
+        <label for="catatan">Catatan Tambahan (Opsional)</label>
+        <input id="catatan" type="text" placeholder="Contoh: Kerjakan malam ini ya min" oninput="onInputUbah()" />
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label for="pesan">Format Pesan WhatsApp</label>
+        <textarea id="pesan" readonly placeholder="Pilih salah satu paket di atas untuk membuat format order..."></textarea>
+      </div>
+
+      <div class="aksi">
+        <button class="btn btn-wa magnetic" type="button" onclick="kirimWA()">Order via WhatsApp →</button>
+        <button class="btn btn-salin magnetic" type="button" onclick="salinPesan()">Salin Format</button>
+        <button class="btn btn-reset magnetic" type="button" onclick="resetForm()">Reset</button>
+      </div>
+      <p id="info"></p>
+    </div>
+
+    <div class="sec-head reveal" id="bayar">
+      <h2>3. Metode Pembayaran</h2>
+      <small>Transfer manual + konfirmasi bukti ke WA</small>
+    </div>
+    <div class="box reveal">
+      <div class="pay-grid" id="daftarBayar"></div>
+    </div>
+
+    <div class="sec-head reveal" id="faq">
+      <h2>4. FAQ &amp; Catatan Handover</h2>
+      <small>Transparan sebelum transaksi</small>
+    </div>
+    <div class="box reveal">
+      <details open>
+        <summary>Apakah pembayaran langsung cek saldo DANA otomatis?</summary>
+        <p>Tidak. Versi frontend statis ini memakai alur transfer manual (QRIS/E-Wallet) lalu konfirmasi bukti ke WhatsApp. Untuk cek mutasi otomatis butuh backend/payment gateway terpisah.</p>
+      </details>
+      <details>
+        <summary>Bagaimana cara ganti brand, harga, nomor WA, dan QRIS?</summary>
+        <p>Edit <code>CONFIG</code>, <code>PAKET_LIST</code>, dan <code>METODE_BAYAR</code> di dalam <code>&lt;script&gt;</code>, lalu pastikan file di <code>CONFIG.qrisSrc</code> ikut ter-upload satu folder dengan <code>index.html</code>.</p>
+      </details>
+      <details>
+        <summary>Tips keamanan untuk buyer joki &amp; akun</summary>
+        <p>Selalu kirim bukti transfer ke nomor resmi, simpan catatan transaksi, dan ganti password setelah pengerjaan selesai bila diperlukan.</p>
+      </details>
+    </div>
+
+    <div class="footer reveal" id="footerText"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modalQris" onclick="tutupQris()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px;">QRIS Pembayaran</h3>
+      <p style="margin:0;font-size:13px;color:var(--muted);">Scan pakai DANA, GoPay, OVO, ShopeePay, atau m-Banking</p>
+      <div class="qris-box">
+        <img id="imgQris" src="qris.png" alt="QRIS Pembayaran" onerror="qrisFallback()" />
+      </div>
+      <button class="btn btn-salin" style="width:100%;" type="button" onclick="tutupQris()">Tutup</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CONFIG = {
+      namaToko: "Oya Store",
+      inisial: "O",
+      nomorWA: "6285881598495",
+      qrisSrc: "qris.png",
+      keyDraft: "catalog_vibe_v1",
+      games: ["Free Fire", "Mobile Legends", "Roblox", "Honor of Kings"],
+      stats: [
+        { nilai: "1.200+", label: "Order Selesai" },
+        { nilai: "±5 Menit", label: "Respon Rata-rata" },
+        { nilai: "4.9 / 5", label: "Kepuasan Buyer" }
+      ]
+    };
+
+    const KATEGORI_LIST = ["Semua", "Joki", "Akun", "Rekber"];
+
+    const PAKET_LIST = [
+      {
+        id: "basic",
+        kategori: "Joki",
+        badge: "Paling Laris",
+        nama: "Joki Basic",
+        sub: "Pengerjaan rapi sesuai antrean",
+        fitur: ["Update progress via WA", "Garansi revisi minor", "Cocok untuk pemula"],
+        harga: "Rp15.000"
+      },
+      {
+        id: "pro",
+        kategori: "Akun",
+        badge: "Prioritas",
+        nama: "Akun Pro",
+        sub: "Akun terkurasi siap pakai",
+        fitur: ["Cek data sebelum serah terima", "Panduan amankan akun", "Fast respon admin"],
+        harga: "Rp35.000"
+      },
+      {
+        id: "vip",
+        kategori: "Rekber",
+        badge: "Full Service",
+        nama: "Rekber VIP",
+        sub: "Pengamanan transaksi dua arah",
+        fitur: ["Verifikasi alur buyer & seller", "Prioritas konfirmasi", "Dokumentasi chat"],
+        harga: "Rp50.000"
+      }
+    ];
+
+    const METODE_BAYAR = [
+      { nama: "QRIS All Payment", detail: "DANA / GoPay / OVO / Bank", tipe: "qris" },
+      { nama: "DANA", detail: "0858-8159-8495 • a.n Oya Store", salin: "085881598495" },
+      { nama: "GoPay", detail: "0858-8159-8495 • a.n Oya Store", salin: "085881598495" }
+    ];
+
+    let kategoriAktif = "Semua";
+    let paketAktifId = null;
+    let toastTimer = null;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function setTheme(name) {
+      document.body.dataset.theme = name;
+      document.querySelectorAll(".theme-dot").forEach(btn => {
+        btn.classList.toggle("aktif", btn.dataset.theme === name);
+      });
+    }
+
+    function initBrand() {
+      document.title = `${CONFIG.namaToko} — Katalog Game, Joki & Rekber`;
+      document.getElementById("navLogo").textContent = CONFIG.inisial;
+      document.getElementById("navBrand").textContent = CONFIG.namaToko;
+      document.getElementById("statsGrid").innerHTML = CONFIG.stats.map(s => `
+        <div class="stat"><strong>${s.nilai}</strong><span>${s.label}</span></div>
+      `).join("");
+      document.getElementById("footerText").textContent = `© 2026 ${CONFIG.namaToko} — Frontend Catalog Template (Draft lokal aktif)`;
+
+      document.getElementById("gameChips").innerHTML = CONFIG.games.map(g => `
+        <button class="chip" type="button" onclick="pilihGame('${g}')">${g}</button>
+      `).join("");
+
+      const select = document.getElementById("metodePilih");
+      select.innerHTML = METODE_BAYAR.map(m => `<option value="${m.nama}">${m.nama}</option>`).join("");
+    }
+
+    function pilihGame(namaGame) {
+      document.getElementById("layanan").value = namaGame;
+      onInputUbah();
+      showToast(`Game diset: ${namaGame}`);
+    }
+
+    function renderTabs() {
+      document.getElementById("tabKategori").innerHTML = KATEGORI_LIST.map(kat => `
+        <button class="tab-btn ${kat === kategoriAktif ? "aktif" : ""}" type="button" onclick="pilihKategori('${kat}')">${kat}</button>
+      `).join("");
+    }
+
+    function pilihKategori(kat) {
+      kategoriAktif = kat;
+      renderTabs();
+      renderPaket();
+    }
+
+    function efekTiltSpotlight(e, el) {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      el.style.setProperty("--x", `${x}px`);
+      el.style.setProperty("--y", `${y}px`);
+
+      if (prefersReducedMotion || !hasFinePointer) return;
+      const nx = (x / rect.width) - 0.5;
+      const ny = (y / rect.height) - 0.5;
+      el.style.setProperty("--rx", `${(-ny * 8).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${(nx * 9).toFixed(2)}deg`);
+      el.style.setProperty("--lift", "-5px");
+    }
+
+    function resetTilt(el) {
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--lift", "0px");
+    }
+
+    function bindMagneticButtons() {
+      if (prefersReducedMotion || !hasFinePointer) return;
+      document.querySelectorAll("button.magnetic, .btn-pilih").forEach(btn => {
+        if (btn.dataset.magBound) return;
+        btn.dataset.magBound = "1";
+        const strength = btn.classList.contains("btn-pilih") ? 0.14 : 0.24;
+
+        btn.addEventListener("mousemove", (e) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+          btn.style.setProperty("--mx", `${dx.toFixed(1)}px`);
+          btn.style.setProperty("--my", `${dy.toFixed(1)}px`);
+        });
+
+        btn.addEventListener("mouseleave", () => {
+          btn.style.setProperty("--mx", "0px");
+          btn.style.setProperty("--my", "0px");
+        });
+      });
+    }
+
+    function initStickyHeader() {
+      const header = document.getElementById("stickyHeader");
+      const progress = document.getElementById("scrollProgress");
+      let ticking = false;
+
+      const update = () => {
+        const y = window.scrollY || window.pageYOffset || 0;
+        header.classList.toggle("scrolled", y > 18);
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progress.style.setProperty("--scroll", Math.min(1, y / maxScroll).toFixed(4));
+        ticking = false;
+      };
+
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      }, { passive: true });
+      update();
+    }
+
+    function initScrollReveal() {
+      const targets = document.querySelectorAll(".reveal");
+      if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+        targets.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: "0px 0px -30px 0px" });
+
+      targets.forEach(el => observer.observe(el));
+    }
+
+    function renderPaket() {
+      const q = document.getElementById("cariPaket").value.trim().toLowerCase();
+      const daftar = PAKET_LIST.filter(p => {
+        const cocokKat = kategoriAktif === "Semua" || p.kategori === kategoriAktif;
+        const teks = `${p.nama} ${p.sub} ${p.kategori} ${p.fitur.join(" ")}`.toLowerCase();
+        return cocokKat && (!q || teks.includes(q));
+      });
+
+      const wadah = document.getElementById("daftarPaket");
+      if (!daftar.length) {
+        wadah.innerHTML = `<div class="box" style="grid-column:1/-1;text-align:center;color:var(--muted);">Paket tidak ditemukan. Coba kata kunci atau kategori lain.</div>`;
+        return;
+      }
+
+      wadah.innerHTML = daftar.map(p => {
+        const aktif = p.id === paketAktifId;
+        return `
+          <div class="kartu ${aktif ? "aktif" : ""}" onclick="pilihPaket('${p.id}')" onmousemove="efekTiltSpotlight(event, this)" onmouseleave="resetTilt(this)">
+            <div>
+              <span class="badge">${p.kategori} • ${p.badge}</span>
+              <div class="judul-paket">${p.nama}</div>
+              <div class="sub-paket">${p.sub}</div>
+              <ul class="fitur-list">${p.fitur.map(f => `<li>${f}</li>`).join("")}</ul>
+              <div class="harga">${p.harga}</div>
+            </div>
+            <button class="btn-pilih" type="button">${aktif ? "✓ Dipilih" : "Pilih Paket"}</button>
+          </div>
+        `;
+      }).join("");
+
+      bindMagneticButtons();
+    }
+
+    function renderPembayaran() {
+      document.getElementById("daftarBayar").innerHTML = METODE_BAYAR.map(m => {
+        const tombol = m.tipe === "qris"
+          ? `<button class="btn-mini" type="button" onclick="bukaQris()">Lihat QRIS</button>`
+          : `<button class="btn-mini" type="button" onclick="salinNomor('${m.salin}', '${m.nama}')">Salin No</button>`;
+        return `
+          <div class="pay-card">
+            <div>
+              <div class="pay-title">${m.nama}</div>
+              <div class="pay-sub">${m.detail}</div>
+            </div>
+            ${tombol}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function salinTeks(teks, suksesMsg) {
+      try {
+        await navigator.clipboard.writeText(teks);
+        document.getElementById("info").textContent = suksesMsg;
+        showToast(suksesMsg);
+      } catch {
+        const msg = "Gagal menyalin otomatis. Salin manual dari kolom ya.";
+        document.getElementById("info").textContent = msg;
+        showToast(msg);
+      }
+    }
+
+    function salinNomor(no, nama) {
+      salinTeks(no, `Nomor ${nama} (${no}) disalin.`);
+    }
+
+    function bukaQris() {
+      const img = document.getElementById("imgQris");
+      const note = document.getElementById("qrisNote");
+      if (note) note.remove();
+      img.style.display = "block";
+      const src = CONFIG.qrisSrc || "qris.png";
+      const sep = src.includes("?") ? "&" : "?";
+      img.src = `${src}${sep}v=${Date.now()}`;
+      document.getElementById("modalQris").classList.add("show");
+    }
+
+    function tutupQris() {
+      document.getElementById("modalQris").classList.remove("show");
+    }
+
+    function qrisFallback() {
+      const img = document.getElementById("imgQris");
+      img.style.display = "none";
+      if (!document.getElementById("qrisNote")) {
+        const note = document.createElement("div");
+        note.id = "qrisNote";
+        note.style.cssText = "color:#0f172a;font-size:13px;font-weight:700;padding:28px 8px;";
+        note.textContent = `Gagal memuat "${CONFIG.qrisSrc || "qris.png"}". Pastikan file ada di folder yang sama dengan index.html dan ikut ter-upload.`;
+        img.parentElement.appendChild(note);
+      }
+    }
+
+    function updateFormatPesan() {
+      const paket = PAKET_LIST.find(p => p.id === paketAktifId);
+      if (!paket) {
+        document.getElementById("pesan").value = "";
+        return;
+      }
+      const idUser = document.getElementById("idUser").value.trim() || "-";
+      const layanan = document.getElementById("layanan").value.trim() || "-";
+      const server = document.getElementById("server").value.trim() || "-";
+      const metode = document.getElementById("metodePilih").value || "-";
+      const catatan = document.getElementById("catatan").value.trim() || "-";
+
+      document.getElementById("pesan").value =
+        `Halo min, saya mau order di ${CONFIG.namaToko}:\n` +
+        `- Kategori: ${paket.kategori}\n` +
+        `- Paket: ${paket.nama}\n` +
+        `- Harga: ${paket.harga}\n` +
+        `- Metode Bayar: ${metode}\n` +
+        `- ID / Nick: ${idUser}\n` +
+        `- Game / Layanan: ${layanan}\n` +
+        `- Server / Region: ${server}\n` +
+        `- Catatan: ${catatan}`;
+    }
+
+    function simpanDraft() {
+      localStorage.setItem(CONFIG.keyDraft, JSON.stringify({
+        paketAktifId,
+        idUser: document.getElementById("idUser").value,
+        layanan: document.getElementById("layanan").value,
+        server: document.getElementById("server").value,
+        metode: document.getElementById("metodePilih").value,
+        catatan: document.getElementById("catatan").value
+      }));
+    }
+
+    function muatDraft() {
+      const raw = localStorage.getItem(CONFIG.keyDraft);
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        paketAktifId = d.paketAktifId || null;
+        document.getElementById("idUser").value = d.idUser || "";
+        document.getElementById("layanan").value = d.layanan || "";
+        document.getElementById("server").value = d.server || "";
+        if (d.metode) document.getElementById("metodePilih").value = d.metode;
+        document.getElementById("catatan").value = d.catatan || "";
+        updateFormatPesan();
+      } catch {}
+    }
+
+    function pilihPaket(id) {
+      paketAktifId = id;
+      renderPaket();
+      updateFormatPesan();
+      simpanDraft();
+      document.getElementById("info").textContent = "";
+      showToast("Paket dipilih");
+    }
+
+    function onInputUbah() {
+      updateFormatPesan();
+      simpanDraft();
+    }
+
+    function salinPesan() {
+      const teks = document.getElementById("pesan").value;
+      if (!teks) {
+        const msg = "Pilih paket dulu sebelum menyalin format.";
+        document.getElementById("info").textContent = msg;
+        showToast(msg);
+        return;
+      }
+      salinTeks(teks, "Format order disalin.");
+    }
+
+    function kirimWA() {
+      const teks = document.getElementById("pesan").value;
+      if (!teks) {
+        const msg = "Pilih paket dulu sebelum lanjut ke WhatsApp.";
+        document.getElementById("info").textContent = msg;
+        showToast(msg);
+        return;
+      }
+      window.open(`https://wa.me/${CONFIG.nomorWA}?text=${encodeURIComponent(teks)}`, "_blank");
+    }
+
+    function resetForm() {
+      paketAktifId = null;
+      localStorage.removeItem(CONFIG.keyDraft);
+      ["idUser", "layanan", "server", "catatan", "pesan"].forEach(id => document.getElementById(id).value = "");
+      renderPaket();
+      const msg = "Form berhasil direset.";
+      document.getElementById("info").textContent = msg;
+      showToast(msg);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") tutupQris();
+    });
+
+    initBrand();
+    muatDraft();
+    renderTabs();
+    renderPaket();
+    renderPembayaran();
+    initStickyHeader();
+    initScrollReveal();
+    bindMagneticButtons();
+  </script>
+</body>
+</html>
